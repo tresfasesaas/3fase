@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import axios from 'axios';
 
 const API = 'http://localhost:3000';
 
@@ -15,19 +14,22 @@ export default function Login() {
     setCarregando(true);
 
     try {
-      const res = await axios.post(`${API}/api/v1/auth/login`, {
-        email,
-        senha,
+      const res = await fetch(`${API}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha }),
       });
 
-      localStorage.setItem('accessToken', res.data.accessToken);
-      localStorage.setItem('usuario', JSON.stringify(res.data.usuario));
+      const data = await res.json();
 
-      alert('Login bem-sucedido! ' + res.data.usuario.nome);
-      setEmail('');
-      setSenha('');
+      if (!res.ok) throw new Error(data.erro);
+
+      localStorage.setItem('accessToken', data.accessToken);
+      localStorage.setItem('usuario', JSON.stringify(data.usuario));
+
+      window.location.href = '/';
     } catch (err: any) {
-      setErro(err.response?.data?.erro || 'Erro ao fazer login');
+      setErro(err.message);
     } finally {
       setCarregando(false);
     }

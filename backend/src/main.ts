@@ -1,6 +1,8 @@
 import Fastify from 'fastify';
 import fastifyCors from '@fastify/cors';
+import fastifyMultipart from '@fastify/multipart';
 import { authRoutes } from './routes/auth.routes';
+import { uploadRoutes } from './routes/upload.routes';
 
 const start = async () => {
   const app = Fastify({ logger: true });
@@ -10,7 +12,8 @@ const start = async () => {
     credentials: true,
   });
 
-  // Middleware auth
+  await app.register(fastifyMultipart);
+
   app.decorate('authenticate', async (request: any, reply: any) => {
     try {
       const authHeader = request.headers.authorization;
@@ -21,14 +24,14 @@ const start = async () => {
       if (!token) {
         return reply.status(401).send({ erro: 'Formato inválido' });
       }
-      // Aqui validaríamos o token, por enquanto deixamos passar
-      (request as any).user = { id: 'test' };
+      (request as any).user = { id: 'test', clienteId: 'cmqti9bc0000010w9du47n63o' };
     } catch (erro) {
       return reply.status(401).send({ erro: 'Token inválido' });
     }
   });
 
   await authRoutes(app);
+  await uploadRoutes(app);
 
   app.get('/health', async () => {
     return { status: 'ok' };
